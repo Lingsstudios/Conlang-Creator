@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мастерская конланга</title>
+<meta name="claude:search" content="Мастерская конланга: редактор искусственного языка. Здесь составляют алфавит, ведут словарь и настраивают проект. Есть экспорт и импорт данных.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,800;1,500&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef1f7;--card:#fff;--ink:#1c2340;--mute:#5d6580;--line:#c9cfe0;--acc:#3b41c5;--on:#fff;--bad:#b3263e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141829;--card:#1e2439;--ink:#e8eaf6;--mute:#9aa2c0;--line:#38405e;--acc:#9da3ff;--on:#141829;--bad:#ff8496;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141829;--card:#1e2439;--ink:#e8eaf6;--mute:#9aa2c0;--line:#38405e;--acc:#9da3ff;--on:#141829;--bad:#ff8496;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main,header{max-width:46rem;margin:auto;padding:1rem}
+h1,.glyph{font-family:Georgia,"Times New Roman",serif}
+h1{margin:.5rem 0 1rem;font-size:2rem;overflow-wrap:anywhere}
+nav{display:grid;gap:.6rem;margin:1.5rem 0}
+nav button{font:1.4rem Georgia,serif;padding:1rem;text-align:left;border-left:6px solid var(--acc)}
+[hidden]{display:none!important}
+input,select,textarea,button{font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:0}
+button{cursor:pointer}
+.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.del{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.row>input,.row>select{flex:1 1 8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.5rem}
+.tile,.word{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.6rem}
+.tile{text-align:center}
+.glyph{font-size:2.2rem;overflow-wrap:anywhere}
+.word{display:flex;gap:.5rem;align-items:center;margin-bottom:.5rem}
+.word div{flex:1;min-width:0;overflow-wrap:anywhere}
+.word .glyph{font-size:1.4rem}
+small,.empty{color:var(--mute)}
+label{display:block;margin:0 0 1rem}
+label>*{display:block;width:100%;margin-top:.3rem}
+table{width:100%;table-layout:fixed;border-collapse:collapse}
+td{border:1px solid var(--line);padding:0}
+td input{width:100%;border:0;border-radius:0;text-align:center;font:1.6rem Georgia,serif;padding:.6rem 0}
+#abc{padding-bottom:4.5rem}
+#pal{position:fixed;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));display:flex;gap:.5rem;padding:.5rem;background:var(--card);border:1px solid var(--line);border-radius:2rem}
+#pal button{width:2.3rem;height:2.3rem;padding:0;border-radius:50%}
+#pal button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+td input[data-c=r]{color:#e53935}td input[data-c=g]{color:#35a047}td input[data-c=b]{color:#3d86f0}
+:root[data-theme=sepia]{--bg:#e9dcc0;--card:#f6edd8;--ink:#3b2a17;--mute:#705c41;--line:#c5ae85;--acc:#7a4a1e;--on:#fff;--bad:#a32020;color-scheme:light}
+:root[data-theme=forest]{--bg:#13251c;--card:#1c3428;--ink:#e3f1e6;--mute:#9dbba7;--line:#365644;--acc:#8fd694;--on:#10231a;--bad:#ff9a8f;color-scheme:dark}
+:root[data-theme=ocean]{--bg:#082a3a;--card:#0f3b50;--ink:#e0f4fa;--mute:#93bfce;--line:#27607a;--acc:#55d0e0;--on:#062633;--bad:#ff9ea0;color-scheme:dark}
+:root[data-theme=sunset]{--bg:#2d1630;--card:#432144;--ink:#ffe9df;--mute:#d3a9b4;--line:#6d3b63;--acc:#ff9e64;--on:#2d1630;--bad:#ff8fa3;color-scheme:dark}
+:root[data-theme=lavender]{--bg:#eee8fa;--card:#fbf9ff;--ink:#2e2147;--mute:#685a85;--line:#cdbfe8;--acc:#6f45b8;--on:#fff;--bad:#b3263e;color-scheme:light}
+body{font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--acc) 28%,transparent),transparent 65%),radial-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1.5px) 0 0/22px 22px,var(--bg);background-attachment:scroll}
+h1,.glyph,nav button,td input{font-family:Alegreya,Georgia,serif}
+header{text-align:center;padding-top:1.5rem}
+h1{font-size:clamp(2.2rem,9vw,3.6rem);font-weight:800;line-height:1.1;margin:.6rem 0 0}
+h1::after{content:'✦';display:block;font-size:1.1rem;color:var(--acc);margin-top:.6rem;background:linear-gradient(90deg,transparent,var(--acc),transparent) 50%/14rem 1px no-repeat;text-shadow:0 0 0 var(--acc)}
+#back{float:left;border-radius:2rem}
+#back+h1{clear:both}
+input,select,textarea,button{border-radius:.75rem;padding:.65rem .9rem}
+button{font-weight:700;transition:transform .12s,box-shadow .12s,border-color .12s}
+button:hover:not(:disabled){border-color:var(--acc);transform:translateY(-2px);box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 25%,transparent)}
+button:active:not(:disabled){transform:none;box-shadow:none}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.main{background:linear-gradient(160deg,var(--acc),color-mix(in srgb,var(--acc) 70%,#000));box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+#keep{display:block;margin:0 auto;padding:.8rem 2.2rem;border-radius:3rem}
+#mm{text-align:center}
+nav{grid-template-columns:1fr 1fr;gap:1rem}
+nav button{display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center;font-weight:800;font-size:1.3rem;padding:1.6rem .5rem;border:1px solid var(--line);border-bottom:5px solid var(--acc);border-radius:1.2rem;background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 85%,var(--acc)))}
+nav button::before{font-size:3.2rem;line-height:1.1;color:var(--acc)}
+nav [data-v=langs]::before{content:'❦'}
+nav [data-v=abc]::before{content:'Аа'}
+nav [data-v=words]::before{content:'¶'}
+nav [data-v=options]::before{content:'⚙\FE0E'}
+table{border-collapse:separate;border-spacing:.4rem}
+td{border:0}
+td input{aspect-ratio:1;border:1px solid var(--line);border-bottom:4px solid var(--line);border-radius:.8rem;font-size:clamp(1.4rem,7vw,2.6rem);font-weight:800;padding:0}
+td input:focus{border-color:var(--acc);outline:none;background:color-mix(in srgb,var(--card) 85%,var(--acc))}
+.word{border-radius:1rem;padding:.9rem 1.1rem;border-left:6px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.08);flex-wrap:wrap}
+.word .glyph{font-size:1.7rem;font-weight:800}
+.empty{text-align:center;font:italic 500 1.2rem Alegreya,serif;padding:2rem 0}
+#options{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.2rem}
+#pal{box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:hover:not(:disabled){transform:none}}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body{isolation:isolate}
+nav [data-v=uni]::before{content:'Ω'}nav [data-v=forge]::before{content:'✦'}
+h1{text-shadow:0 0 28px color-mix(in srgb,var(--acc) 55%,transparent)}
+section:not([hidden]){animation:page .35s ease-out}
+@keyframes page{from{opacity:0;transform:perspective(900px) rotateX(-7deg)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.1rem;margin-bottom:1rem}
+.box h2{font:800 1.5rem Alegreya,serif;margin:0 0 .8rem}
+.coin{font:800 1.5rem Alegreya,serif;margin:0 .5rem .5rem 0;animation:strike .45s both}
+@keyframes strike{from{opacity:0;transform:scale(1.6) rotate(-8deg)}}
+#out{font:800 2rem Alegreya,serif;text-align:center;overflow-wrap:anywhere;min-height:3rem}
+@media(prefers-reduced-motion:reduce){section,.coin{animation:none!important}}
+#wall{position:fixed;inset:0;z-index:-2;background:center/cover;pointer-events:none}
+#mine-theme input[type=color]{height:3rem;padding:.2rem}
+html[data-f] body,html[data-f] body *{font-family:var(--f),system-ui,sans-serif!important}
+#chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(3rem,1fr));gap:.3rem;margin-bottom:1rem}
+#chars button{font-size:1.5rem;padding:0;height:3rem;overflow:hidden}
+</style>
+</head>
+<body>
+<header>
+<button id="back">← Меню</button>
+<h1 id="title"></h1>
+</header>
+<div id="wall" aria-hidden="true"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<section id="uni" hidden><div class="box">
+<div class="row"><select id="blk"></select><input id="go"></div>
+<div class="row"><input id="buf"><button id="cp"></button></div>
+<p id="um" role="status"></p><div id="chars"></div>
+<div class="row"><button id="prev">←</button><span id="rng"></span><button id="next">→</button></div>
+</div></section>
+<section id="forge" hidden>
+<div class="box"><h2 id="gh"></h2>
+<div class="row"><label><span id="vl"></span><input id="vw"></label><label><span id="sl"></span><select id="syl"><option>CV</option><option selected>CV CVC</option><option>V CV VC</option></select></label></div>
+<button class="main" id="gen"></button>
+<p id="gm" role="status"></p><div id="coins"></div></div>
+<div class="box"><h2 id="th"></h2>
+<div class="row"><input id="src"><button id="say">🔊</button></div>
+<p id="out" aria-live="polite"></p></div>
+</section>
+<section id="menu">
+<nav aria-label="Меню">
+<button data-v="langs">Мои конланги</button>
+<button data-v="abc">Алфавит</button>
+<button data-v="words">Словарь</button>
+<button data-v="options">Настройки</button>
+<button data-v="forge"></button>
+<button data-v="uni"></button>
+</nav>
+<button class="main" id="keep">Сохранить конланг</button>
+<p id="mm" role="status"></p>
+</section>
+<section id="langs">
+<div class="row"><input id="nn" placeholder="Название нового конланга"><button id="new">Создать новый</button></div>
+<p id="cm" role="status"></p>
+<div id="mine"></div>
+</section>
+
+<section id="abc">
+<div id="pal" role="group" aria-label="Палитра букв">
+<button data-p="r" style="background:#d32f2f" aria-label="Красный"></button>
+<button data-p="g" style="background:#2e8b3d" aria-label="Зелёный"></button>
+<button data-p="b" style="background:#1e66d0" aria-label="Синий"></button>
+<button data-p="" aria-label="Обычный цвет">✕</button>
+</div>
+<div class="row"><label>Столбцы<select id="cols"></select></label><label>Строки<select id="rows"></select></label></div>
+<p><small>Впишите в каждую клетку по букве. При уменьшении таблицы скрытые буквы не стираются.</small></p>
+<table><tbody id="letters"></tbody></table>
+</section>
+
+<section id="words">
+<form class="row" id="wf">
+<input id="ww" placeholder="Слово на конланге" required>
+<input id="wt" placeholder="Перевод" required>
+<select id="wp" aria-label="Часть речи"><option>существительное</option><option>глагол</option><option>прилагательное</option><option>наречие</option><option>местоимение</option><option>другое</option></select>
+<button class="main" id="wb">Добавить слово</button>
+</form>
+<p id="wm" role="status"></p>
+<div class="row"><input id="q" type="search" placeholder="Поиск по слову или переводу"></div>
+<div id="list"></div>
+</section>
+
+<section id="options">
+<label>Название языка<input id="name"></label>
+<label>Язык<select id="ui"></select></label>
+<label>Тема<select id="theme"><option value="">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option><option value="sepia">Пергамент</option><option value="forest">Лес</option><option value="ocean">Океан</option><option value="sunset">Закат</option><option value="lavender">Лаванда</option></select></label>
+<div id="mine-theme" hidden>
+<div class="row"><label><span></span><input type="color" data-k="bg"></label><label><span></span><input type="color" data-k="card"></label><label><span></span><input type="color" data-k="ink"></label><label><span></span><input type="color" data-k="acc"></label></div>
+<label><span></span><input type="file" id="pic" accept="image/*"></label>
+<label><span></span><input type="range" id="dim" min="10" max="100"></label>
+<label><span></span><input id="sym" maxlength="40"></label>
+<div class="row"><button id="nopic"></button></div></div>
+<label><span id="fl"></span><select id="font"></select></label>
+<label><span id="ffl"></span><input type="file" id="ff"></label>
+<label>Резервная копия (скопируйте текст или вставьте сохранённый)<textarea id="io" rows="7"></textarea></label>
+<div class="row"><button id="exp">Показать копию</button><button id="imp">Загрузить из текста</button><button id="wipe" class="del">Удалить этот конланг</button></div>
+<p id="om" role="status"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const blank=name=>({name:name||'Мой язык',letters:[],words:[]});
+let DB={cur:0,theme:'',list:[blank()]},S,edit=null;
+const valid=d=>d&&Array.isArray(d.letters)&&Array.isArray(d.words)&&d.letters.every(l=>l&&typeof l.c==='string')&&d.words.every(w=>w&&typeof w.w==='string'&&typeof w.t==='string');
+try{const d=JSON.parse(localStorage.getItem('conlangs')),old=JSON.parse(localStorage.getItem('conlang'));
+if(d&&d.list&&d.list.length&&d.list.every(valid))DB=d;else if(valid(old))DB={cur:0,theme:old.theme||'',list:[old]}}catch(e){}
+S=DB.list[DB.cur]||DB.list[DB.cur=0];
+function save(){try{localStorage.setItem('conlangs',JSON.stringify(DB));return true}catch(e){const m=T(44);$('om').textContent=$('mm').textContent=m;return false}}
+function open_(i){DB.cur=i;S=DB.list[i];resetWord();$('q').value=$('io').value='';$('wm').textContent=$('om').textContent=$('mm').textContent='';$('name').value=S.name;save();render()}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+// удаление в два нажатия
+function danger(b,fn){let t;b.onclick=()=>{if(b.dataset.ok){clearTimeout(t);delete b.dataset.ok;b.textContent=b.dataset.label;fn();return}b.dataset.label=b.textContent;b.dataset.ok=1;b.textContent=T(20);t=setTimeout(()=>{delete b.dataset.ok;b.textContent=b.dataset.label},3000)}}
+function delBtn(fn){const b=el('button','del',T(19));b.type='button';danger(b,fn);return b}
+function grid(){if(!S.cells){const old=S.letters.map(l=>l.c);S.cols=6;S.rows=Math.min(10,Math.max(2,Math.ceil(old.length/6)));S.cells={};old.slice(0,60).forEach((c,i)=>S.cells[Math.floor(i/6)+'_'+i%6]=c)}}
+function letters(){grid();const a=[];for(let r=0;r<S.rows;r++)for(let c=0;c<S.cols;c++){const v=(S.cells[r+'_'+c]||'').trim();if(v)a.push(v)}return a}
+function table(){grid();$('cols').value=S.cols;$('rows').value=S.rows;const T=$('letters');T.replaceChildren();
+for(let r=0;r<S.rows;r++){const tr=T.insertRow();for(let c=0;c<S.cols;c++){const i=el('input'),k=r+'_'+c;i.value=S.cells[k]||'';i.maxLength=8;i.setAttribute('aria-label','Строка '+(r+1)+', столбец '+(c+1));S.colors=S.colors||{};i.dataset.c=S.colors[k]||'';
+const dye=()=>{if(paint!==null){S.colors[k]=i.dataset.c=paint;save()}};
+i.onclick=dye;i.oninput=()=>{S.cells[k]=i.value;dye();save()};tr.insertCell().append(i)}}}
+// сортировка по порядку букв вашего алфавита
+function key(s){const abc=letters().map((l,i)=>[l.toLowerCase(),i]).sort((a,b)=>b[0].length-a[0].length);s=s.toLowerCase();const k=[];for(let i=0;i<s.length;){const m=abc.find(a=>s.startsWith(a[0],i));k.push(m?m[1]:1e4+s.charCodeAt(i));i+=m?m[0].length:1}return k}
+function cmp(a,b){const x=key(a.w),y=key(b.w);for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length}
+const I18N={"ru":["Русский","Меню","Мои конланги","Алфавит","Словарь","Настройки","Сохранить конланг","Название нового конланга","Создать","Открыть","Слов","Столбцы","Строки","Впишите в клетки буквы","Слово на конланге","Перевод","Добавить слово","Сохранить слово","Поиск","Изменить","Удалить","Точно?","Название языка","Тема","Как в системе","Светлая","Тёмная","Пергамент","Лес","Океан","Закат","Лаванда","Резервная копия","Показать копию","Загрузить из текста","Удалить конланг","Язык интерфейса","существительное","глагол","прилагательное","наречие","местоимение","другое","Словарь пуст","Ничего не найдено","Ошибка сохранения или чтения","Есть знаки не из алфавита"],"uk":["Українська","Меню","Мої конланги","Алфавіт","Словник","Налаштування","Зберегти конланг","Назва нового конланга","Створити","Відкрити","Слів","Стовпці","Рядки","Впишіть у клітинки літери","Слово конлангом","Переклад","Додати слово","Зберегти слово","Пошук","Змінити","Видалити","Точно?","Назва мови","Тема","Як у системі","Світла","Темна","Пергамент","Ліс","Океан","Захід сонця","Лаванда","Резервна копія","Показати копію","Завантажити з тексту","Видалити конланг","Мова інтерфейсу","іменник","дієслово","прикметник","прислівник","займенник","інше","Словник порожній","Нічого не знайдено","Помилка збереження або читання","Є знаки не з алфавіту"],"en":["English","Menu","My conlangs","Alphabet","Dictionary","Settings","Save conlang","New conlang name","Create","Open","Words","Columns","Rows","Type letters into the cells","Conlang word","Translation","Add word","Save word","Search","Edit","Delete","Sure?","Language name","Theme","System","Light","Dark","Parchment","Forest","Ocean","Sunset","Lavender","Backup","Show backup","Load from text","Delete conlang","Interface language","noun","verb","adjective","adverb","pronoun","other","The dictionary is empty","Nothing found","Save or read error","Some characters are not in the alphabet"],"cs":["Čeština","Menu","Moje conlangy","Abeceda","Slovník","Nastavení","Uložit conlang","Název nového conlangu","Vytvořit","Otevřít","Slov","Sloupce","Řádky","Vepište písmena do polí","Slovo v conlangu","Překlad","Přidat slovo","Uložit slovo","Hledat","Upravit","Smazat","Opravdu?","Název jazyka","Motiv","Podle systému","Světlý","Tmavý","Pergamen","Les","Oceán","Západ slunce","Levandule","Záloha","Zobrazit zálohu","Načíst z textu","Smazat conlang","Jazyk rozhraní","podstatné jméno","sloveso","přídavné jméno","příslovce","zájmeno","jiné","Slovník je prázdný","Nic nenalezeno","Chyba ukládání nebo čtení","Některé znaky nejsou v abecedě"],"eo":["Esperanto","Menuo","Miaj planlingvoj","Alfabeto","Vortaro","Agordoj","Konservi la lingvon","Nomo de nova lingvo","Krei","Malfermi","Vortoj","Kolumnoj","Vicoj","Skribu literojn en la ĉelojn","Vorto en la planlingvo","Traduko","Aldoni vorton","Konservi vorton","Serĉi","Redakti","Forigi","Ĉu certe?","Nomo de la lingvo","Temo","Laŭ la sistemo","Hela","Malhela","Pergameno","Arbaro","Oceano","Sunsubiro","Lavendo","Sekurkopio","Montri kopion","Ŝargi el teksto","Forigi la lingvon","Lingvo de la interfaco","substantivo","verbo","adjektivo","adverbo","pronomo","alia","La vortaro estas malplena","Nenio trovita","Eraro de konservado aŭ legado","Iuj signoj ne estas en la alfabeto"],"sk":["Slovenčina","Menu","Moje conlangy","Abeceda","Slovník","Nastavenia","Uložiť conlang","Názov nového conlangu","Vytvoriť","Otvoriť","Slov","Stĺpce","Riadky","Vpíšte písmená do polí","Slovo v conlangu","Preklad","Pridať slovo","Uložiť slovo","Hľadať","Upraviť","Odstrániť","Naozaj?","Názov jazyka","Motív","Podľa systému","Svetlý","Tmavý","Pergamen","Les","Oceán","Západ slnka","Levanduľa","Záloha","Zobraziť zálohu","Načítať z textu","Odstrániť conlang","Jazyk rozhrania","podstatné meno","sloveso","prídavné meno","príslovka","zámeno","iné","Slovník je prázdny","Nič sa nenašlo","Chyba ukladania alebo čítania","Niektoré znaky nie sú v abecede"],"pl":["Polski","Menu","Moje conlangi","Alfabet","Słownik","Ustawienia","Zapisz conlang","Nazwa nowego conlangu","Utwórz","Otwórz","Słowa","Kolumny","Wiersze","Wpisz litery w pola","Słowo w conlangu","Tłumaczenie","Dodaj słowo","Zapisz słowo","Szukaj","Edytuj","Usuń","Na pewno?","Nazwa języka","Motyw","Jak w systemie","Jasny","Ciemny","Pergamin","Las","Ocean","Zachód słońca","Lawenda","Kopia zapasowa","Pokaż kopię","Wczytaj z tekstu","Usuń conlang","Język interfejsu","rzeczownik","czasownik","przymiotnik","przysłówek","zaimek","inne","Słownik jest pusty","Nic nie znaleziono","Błąd zapisu lub odczytu","Niektórych znaków nie ma w alfabecie"],"lv":["Latviešu","Izvēlne","Manas mākslīgās valodas","Alfabēts","Vārdnīca","Iestatījumi","Saglabāt valodu","Jaunās valodas nosaukums","Izveidot","Atvērt","Vārdi","Kolonnas","Rindas","Ierakstiet burtus lauciņos","Vārds mākslīgajā valodā","Tulkojums","Pievienot vārdu","Saglabāt vārdu","Meklēt","Labot","Dzēst","Tiešām?","Valodas nosaukums","Motīvs","Kā sistēmā","Gaišs","Tumšs","Pergaments","Mežs","Okeāns","Saulriets","Lavanda","Rezerves kopija","Rādīt kopiju","Ielādēt no teksta","Dzēst valodu","Saskarnes valoda","lietvārds","darbības vārds","īpašības vārds","apstākļa vārds","vietniekvārds","cits","Vārdnīca ir tukša","Nekas nav atrasts","Saglabāšanas vai lasīšanas kļūda","Dažu zīmju nav alfabētā"],"lt":["Lietuvių","Meniu","Mano dirbtinės kalbos","Abėcėlė","Žodynas","Nustatymai","Išsaugoti kalbą","Naujos kalbos pavadinimas","Sukurti","Atverti","Žodžiai","Stulpeliai","Eilutės","Įrašykite raides į langelius","Žodis dirbtine kalba","Vertimas","Pridėti žodį","Išsaugoti žodį","Ieškoti","Keisti","Ištrinti","Tikrai?","Kalbos pavadinimas","Tema","Kaip sistemoje","Šviesi","Tamsi","Pergamentas","Miškas","Vandenynas","Saulėlydis","Levanda","Atsarginė kopija","Rodyti kopiją","Įkelti iš teksto","Ištrinti kalbą","Sąsajos kalba","daiktavardis","veiksmažodis","būdvardis","prieveiksmis","įvardis","kita","Žodynas tuščias","Nieko nerasta","Išsaugojimo ar skaitymo klaida","Kai kurių ženklų nėra abėcėlėje"],"et":["Eesti","Menüü","Minu tehiskeeled","Tähestik","Sõnastik","Seaded","Salvesta keel","Uue keele nimi","Loo","Ava","Sõnu","Veerud","Read","Kirjuta tähed lahtritesse","Sõna tehiskeeles","Tõlge","Lisa sõna","Salvesta sõna","Otsi","Muuda","Kustuta","Kindel?","Keele nimi","Teema","Süsteemi järgi","Hele","Tume","Pärgament","Mets","Ookean","Päikeseloojang","Lavendel","Varukoopia","Näita koopiat","Laadi tekstist","Kustuta keel","Liidese keel","nimisõna","tegusõna","omadussõna","määrsõna","asesõna","muu","Sõnastik on tühi","Midagi ei leitud","Salvestamise või lugemise viga","Mõnda märki pole tähestikus"],"sr":["Српски","Мени","Моји конланзи","Азбука","Речник","Подешавања","Сачувај конланг","Назив новог конланга","Направи","Отвори","Речи","Колоне","Редови","Упишите слова у поља","Реч на конлангу","Превод","Додај реч","Сачувај реч","Претрага","Измени","Обриши","Сигурно?","Назив језика","Тема","Као у систему","Светла","Тамна","Пергамент","Шума","Океан","Залазак сунца","Лаванда","Резервна копија","Прикажи копију","Учитај из текста","Обриши конланг","Језик интерфејса","именица","глагол","придев","прилог","заменица","друго","Речник је празан","Ништа није пронађено","Грешка при чувању или читању","Неки знаци нису у азбуци"],"bg":["Български","Меню","Моите конланги","Азбука","Речник","Настройки","Запази конланга","Име на новия конланг","Създай","Отвори","Думи","Колони","Редове","Впишете букви в клетките","Дума на конланга","Превод","Добави дума","Запази дума","Търсене","Промени","Изтрий","Сигурно?","Име на езика","Тема","Според системата","Светла","Тъмна","Пергамент","Гора","Океан","Залез","Лавандула","Резервно копие","Покажи копие","Зареди от текст","Изтрий конланга","Език на интерфейса","съществително","глагол","прилагателно","наречие","местоимение","друго","Речникът е празен","Нищо не е намерено","Грешка при запис или четене","Някои знаци не са в азбуката"],"fi":["Suomi","Valikko","Omat keinokielet","Aakkoset","Sanakirja","Asetukset","Tallenna kieli","Uuden kielen nimi","Luo","Avaa","Sanoja","Sarakkeet","Rivit","Kirjoita kirjaimet ruutuihin","Sana keinokielellä","Käännös","Lisää sana","Tallenna sana","Haku","Muokkaa","Poista","Varmasti?","Kielen nimi","Teema","Järjestelmän mukaan","Vaalea","Tumma","Pergamentti","Metsä","Valtameri","Auringonlasku","Laventeli","Varmuuskopio","Näytä kopio","Lataa tekstistä","Poista kieli","Käyttöliittymän kieli","substantiivi","verbi","adjektiivi","adverbi","pronomini","muu","Sanakirja on tyhjä","Mitään ei löytynyt","Tallennus- tai lukuvirhe","Joitakin merkkejä ei ole aakkosissa"],"hu":["Magyar","Menü","Saját mesterséges nyelveim","Ábécé","Szótár","Beállítások","Nyelv mentése","Az új nyelv neve","Létrehozás","Megnyitás","Szavak","Oszlopok","Sorok","Írjon betűket a cellákba","Szó a mesterséges nyelven","Fordítás","Szó hozzáadása","Szó mentése","Keresés","Szerkesztés","Törlés","Biztos?","A nyelv neve","Téma","Rendszer szerint","Világos","Sötét","Pergamen","Erdő","Óceán","Naplemente","Levendula","Biztonsági másolat","Másolat mutatása","Betöltés szövegből","Nyelv törlése","A felület nyelve","főnév","ige","melléknév","határozószó","névmás","egyéb","A szótár üres","Nincs találat","Mentési vagy olvasási hiba","Néhány jel nincs az ábécében"],"de":["Deutsch","Menü","Meine Conlangs","Alphabet","Wörterbuch","Einstellungen","Conlang speichern","Name der neuen Sprache","Erstellen","Öffnen","Wörter","Spalten","Zeilen","Buchstaben in die Felder eintragen","Wort in der Conlang","Übersetzung","Wort hinzufügen","Wort speichern","Suchen","Bearbeiten","Löschen","Sicher?","Name der Sprache","Design","Wie im System","Hell","Dunkel","Pergament","Wald","Ozean","Sonnenuntergang","Lavendel","Sicherungskopie","Kopie anzeigen","Aus Text laden","Conlang löschen","Oberflächensprache","Substantiv","Verb","Adjektiv","Adverb","Pronomen","Sonstiges","Das Wörterbuch ist leer","Nichts gefunden","Fehler beim Speichern oder Lesen","Einige Zeichen fehlen im Alphabet"],"fr":["Français","Menu","Mes conlangs","Alphabet","Dictionnaire","Réglages","Enregistrer la langue","Nom de la nouvelle langue","Créer","Ouvrir","Mots","Colonnes","Lignes","Saisissez les lettres dans les cases","Mot en conlang","Traduction","Ajouter le mot","Enregistrer le mot","Rechercher","Modifier","Supprimer","Sûr ?","Nom de la langue","Thème","Système","Clair","Sombre","Parchemin","Forêt","Océan","Crépuscule","Lavande","Sauvegarde","Afficher la copie","Charger depuis le texte","Supprimer la langue","Langue de l’interface","nom","verbe","adjectif","adverbe","pronom","autre","Le dictionnaire est vide","Aucun résultat","Erreur d’enregistrement ou de lecture","Certains signes manquent à l’alphabet"],"es":["Español","Menú","Mis conlangs","Alfabeto","Diccionario","Ajustes","Guardar conlang","Nombre del nuevo conlang","Crear","Abrir","Palabras","Columnas","Filas","Escribe letras en las casillas","Palabra en el conlang","Traducción","Añadir palabra","Guardar palabra","Buscar","Editar","Eliminar","¿Seguro?","Nombre del idioma","Tema","Del sistema","Claro","Oscuro","Pergamino","Bosque","Océano","Atardecer","Lavanda","Copia de seguridad","Mostrar copia","Cargar desde texto","Eliminar conlang","Idioma de la interfaz","sustantivo","verbo","adjetivo","adverbio","pronombre","otro","El diccionario está vacío","No se encontró nada","Error al guardar o leer","Hay signos que no están en el alfabeto"],"it":["Italiano","Menu","Le mie conlang","Alfabeto","Dizionario","Impostazioni","Salva conlang","Nome della nuova lingua","Crea","Apri","Parole","Colonne","Righe","Scrivi le lettere nelle caselle","Parola in conlang","Traduzione","Aggiungi parola","Salva parola","Cerca","Modifica","Elimina","Sicuro?","Nome della lingua","Tema","Come il sistema","Chiaro","Scuro","Pergamena","Foresta","Oceano","Tramonto","Lavanda","Copia di riserva","Mostra copia","Carica dal testo","Elimina conlang","Lingua dell’interfaccia","sostantivo","verbo","aggettivo","avverbio","pronome","altro","Il dizionario è vuoto","Nessun risultato","Errore di salvataggio o lettura","Alcuni segni non sono nell’alfabeto"],"vi":["Tiếng Việt","Menu","Ngôn ngữ của tôi","Bảng chữ cái","Từ điển","Cài đặt","Lưu ngôn ngữ","Tên ngôn ngữ mới","Tạo","Mở","Số từ","Cột","Hàng","Nhập chữ cái vào ô","Từ trong ngôn ngữ mới","Bản dịch","Thêm từ","Lưu từ","Tìm kiếm","Sửa","Xóa","Chắc chứ?","Tên ngôn ngữ","Giao diện","Theo hệ thống","Sáng","Tối","Giấy da","Rừng","Đại dương","Hoàng hôn","Oải hương","Bản sao lưu","Hiện bản sao","Tải từ văn bản","Xóa ngôn ngữ","Ngôn ngữ giao diện","danh từ","động từ","tính từ","trạng từ","đại từ","khác","Từ điển trống","Không tìm thấy","Lỗi lưu hoặc đọc","Có ký tự không thuộc bảng chữ cái"],"rue":["Русиньскый","Меню","Мої конланґы","Азбука","Словник","Наставлїня","Зохранити конланґ","Назва нового конланґу","Створити","Отворити","Слова","Стовпцї","Рядкы","Напиште букву до кажной клїткы","Слово на конланґу","Переклад","Придати слово","Зохранити слово","Глядати","Змінити","Змазати","Направду?","Назва языка","Тема","Як у сістемі","Світла","Темна","Перґамен","Лїс","Океан","Захід сонця","Леванда","Резервна копія","Указати копію","Начітати з тексту","Змазати конланґ","Язык інтерфейсу","назывник","часослово","прикметник","присловник","заменник","інше","Словник порожнїй","Ніч не найджено","Хыба зохранїня або чітаня","Суть знакы не з азбукы"],"fo":["Føroyskt","Valmynd","Míni conlang","Stavrað","Orðabók","Stillingar","Goym conlang","Navn á nýggjum máli","Stovna","Lat upp","Orð","Teigar","Røðir","Skriva bókstavir í puntarnar","Orð á conlang","Týðing","Legg orð afturat","Goym orð","Leita","Broyt","Strika","Vís?","Navn á málinum","Evni","Sum skipanin","Ljóst","Myrkt","Pergament","Skógur","Hav","Sólsetur","Lavendul","Trygdaravrit","Vís avrit","Les inn úr teksti","Strika conlang","Mál í nýtslu","navnorð","sagnorð","lýsingarorð","hjáorð","fornavn","annað","Orðabókin er tóm","Einki funnið","Feilur við goyming ella lestri","Summi tekn eru ikki í stavraðnum"]};
+const T=i=>(I18N[DB.ui]||I18N.ru)[i+1];
+const POS=['существительное','глагол','прилагательное','наречие','местоимение','другое'];
+function localize(){const set=(q,i)=>document.querySelector(q).textContent=T(i),ph=(id,i)=>$(id).placeholder=T(i),lab=(id,i)=>$(id).parentNode.firstChild.textContent=T(i);
+document.documentElement.lang=DB.ui||'ru';$('back').textContent='← '+T(0);
+['langs','abc','words','options'].forEach((v,n)=>set('nav [data-v='+v+']',n+1));
+set('#keep',5);ph('nn',6);set('#new',7);lab('cols',10);lab('rows',11);set('#abc small',12);ph('ww',13);ph('wt',14);set('#wb',edit?16:15);ph('q',17);
+lab('name',21);lab('theme',22);[...$('theme').options].forEach((o,n)=>o.text=T(23+n));lab('io',31);set('#exp',32);set('#imp',33);set('#wipe',34);lab('ui',35);[...$('wp').options].forEach((o,n)=>{o.value=POS[n];o.text=T(36+n)})}
+function render(){
+localize();
+$('title').textContent=S.name||'Мой язык';
+$('mine').replaceChildren(...DB.list.map((l,i)=>{const r=el('div','word'),d=el('div'),b=el('button',i===DB.cur?'main':'',i===DB.cur?'✓':T(8));
+d.append(el('div','glyph',l.name||'Без названия'),el('small','',T(9)+': '+l.words.length));
+b.onclick=()=>{open_(i);location.hash='menu'};r.append(d,b);return r}));
+if(DB.theme)document.documentElement.dataset.theme=DB.theme;else delete document.documentElement.dataset.theme;
+table();
+const q=$('q').value.trim().toLowerCase(),W=$('list');W.replaceChildren();
+const found=S.words.filter(w=>(w.w+' '+w.t).toLowerCase().includes(q)).sort(cmp);
+if(!found.length)W.append(el('p','empty',T(S.words.length?43:42)));
+found.forEach(w=>{const r=el('div','word'),d=el('div'),b=el('button','',T(18));
+d.append(el('div','glyph',w.w),el('span','',w.t+' '),el('small','','('+(POS.includes(w.p)?T(36+POS.indexOf(w.p)):w.p)+')'));
+b.onclick=()=>{edit=w;$('ww').value=w.w;$('wt').value=w.t;$('wp').value=w.p;$('wb').textContent=T(16);$('ww').focus()};
+r.append(d,b,delBtn(()=>{S.words.splice(S.words.indexOf(w),1);if(edit===w)resetWord();render();save()}));W.append(r)})}
+for(let n=4;n<=6;n++)$('cols').add(new Option(n));
+for(let n=2;n<=10;n++)$('rows').add(new Option(n));
+$('cols').onchange=e=>{S.cols=+e.target.value;save();render()};
+$('rows').onchange=e=>{S.rows=+e.target.value;save();render()};
+function resetWord(){edit=null;$('wf').reset();$('wb').textContent=T(15)}
+$('wf').onsubmit=e=>{e.preventDefault();const w=$('ww').value.trim(),t=$('wt').value.trim();if(!w||!t)return;
+const data={w,t,p:$('wp').value};
+// предупреждаем о буквах, которых нет в алфавите
+const extra=letters().length&&key(w).some(n=>n>=1e4&&![32+1e4,45+1e4].includes(n));
+if(edit)Object.assign(edit,data);else S.words.push(data);
+$('wm').textContent=extra?T(45):'';resetWord();save();render()};
+$('q').oninput=render;
+$('name').value=S.name;$('theme').value=DB.theme;
+let paint=null;
+document.querySelectorAll('#pal button').forEach(b=>{b.setAttribute('aria-pressed','false');b.onclick=()=>{paint=b.dataset.p;document.querySelectorAll('#pal button').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+$('new').onclick=()=>{const n=$('nn').value.trim()||'Конланг '+(DB.list.length+1);DB.list.push(blank(n));$('nn').value='';open_(DB.list.length-1);$('cm').textContent='✓ '+n};
+$('keep').onclick=()=>{if(save())$('mm').textContent='✓ '+S.name};
+for(const k in I18N)$('ui').add(new Option(I18N[k][0],k));
+$('ui').value=DB.ui||'ru';
+$('ui').onchange=e=>{DB.ui=e.target.value;save();render()};
+$('name').oninput=e=>{S.name=e.target.value;save();render()};
+$('theme').onchange=e=>{DB.theme=e.target.value;save();render()};
+$('exp').onclick=()=>{$('io').value=JSON.stringify(S);$('io').select();$('om').textContent='✓'};
+$('imp').onclick=()=>{try{const d=JSON.parse($('io').value);if(!valid(d)||(d.cells&&!(d.cols>=4&&d.cols<=6&&d.rows>=2&&d.rows<=10)))throw 0;DB.list.push({...blank(),...d});open_(DB.list.length-1);$('om').textContent='✓'}catch(e){$('om').textContent=T(44)}};
+danger($('wipe'),()=>{DB.list.splice(DB.cur,1);if(!DB.list.length)DB.list.push(blank());open_(0);$('om').textContent='✓'});
+function show(){const h=location.hash.slice(1),v=['langs','abc','words','options','forge','uni'].includes(h)?h:'menu';
+document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==v);
+$('back').hidden=v==='menu';$('mm').textContent=''}
+$('back').onclick=()=>{location.hash='menu'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v});
+onhashchange=show;render();show();
+</script>
+<script>
+// кузница слов, переводчик, озвучка и фон
+const X={ru:['Кузница слов','Мастерская конланга','Выковать слова','Гласные','Слоги','Переводчик по словарю','Введите слово или фразу','Нажмите на слово, чтобы добавить его в словарь','Нужны гласные и согласные: заполните алфавит','Без названия','Конланг','Озвучить'],
+uk:['Кузня слів','Майстерня конланга','Викувати слова','Голосні','Склади','Перекладач за словником','Введіть слово або фразу','Натисніть на слово, щоб додати його до словника','Потрібні голосні й приголосні: заповніть алфавіт','Без назви','Конланг','Озвучити'],
+en:['Word forge','Conlang workshop','Forge words','Vowels','Syllables','Dictionary translator','Type a word or phrase','Tap a word to add it to the dictionary','Vowels and consonants are needed: fill in the alphabet','Untitled','Conlang','Speak']};
+const L=i=>(X[DB.ui||'ru']||X.en)[i];
+function speak(t){if(!t||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=DB.ui||'ru';u.rate=.85;speechSynthesis.speak(u)}
+const isV=l=>/^[aeiouyаеёиоуыэюяіїєæøœ]/i.test(l.normalize('NFD'))&&!/^й/i.test(l);
+let vowelsFor;
+function translate(){const src=$('src').value.trim().toLowerCase();
+const full=S.words.find(w=>w.t.toLowerCase()===src);
+$('out').textContent=!src?'':full?full.w:src.split(/\s+/).map(p=>{const t=p.replace(/[.,!?;:]/g,'');
+const a=S.words.find(w=>w.t.toLowerCase().split(/[,;]/).some(x=>x.trim()===t));if(a)return a.w;
+const b=S.words.find(w=>w.w.toLowerCase()===t);return b?b.t:'['+p+']'}).join(' ')}
+const baseRender=render;
+render=function(){baseRender();
+$('title').textContent=S.name||L(9);document.title=L(1);
+document.querySelector('nav [data-v=forge]').textContent=L(0);
+[['gh',0],['gen',2],['vl',3],['sl',4],['th',5]].forEach(([id,i])=>$(id).textContent=L(i));
+$('src').placeholder=L(6);$('say').setAttribute('aria-label',L(11));
+document.querySelectorAll('#mine .glyph').forEach((g,i)=>{if(!DB.list[i].name)g.textContent=L(9)});
+document.querySelectorAll('#letters input').forEach((c,i)=>c.setAttribute('aria-label',T(11)+' '+(Math.floor(i/S.cols)+1)+', '+T(10)+' '+(i%S.cols+1)));
+document.querySelectorAll('#list .word').forEach(r=>{const w=r.querySelector('.glyph').textContent,b=el('button','','🔊');b.setAttribute('aria-label',L(11)+': '+w);b.onclick=()=>speak(w);r.insertBefore(b,r.children[1])});
+const abc=letters().join(' ');if(vowelsFor!==S||$('vw').dataset.abc!==abc){vowelsFor=S;$('vw').dataset.abc=abc;$('vw').value=letters().filter(isV).join(' ')}
+translate()};
+$('gen').onclick=()=>{const v=$('vw').value.split(/\s+/).filter(Boolean),c=letters().filter(l=>!v.includes(l)&&!/^[ьъ]$/i.test(l)),box=$('coins');box.replaceChildren();
+if(!v.length||!c.length){$('gm').textContent=L(8);return}
+$('gm').textContent=L(7);const any=a=>a[Math.random()*a.length|0],pat=$('syl').value.split(' '),used=new Set(S.words.map(w=>w.w));
+for(let n=0,tries=0;n<8&&tries<200;tries++){let w='';for(let s=1+(Math.random()*3|0);s>0;s--)for(const k of any(pat))w+=any(k==='V'?v:c);
+if(used.has(w))continue;used.add(w);const b=el('button','coin',w);b.style.animationDelay=n++*60+'ms';
+b.onclick=()=>{resetWord();$('ww').value=w;speak(w);location.hash='words';setTimeout(()=>$('wt').focus(),50)};box.append(b)}};
+$('q').oninput=()=>render();$('src').oninput=translate;$('say').onclick=()=>speak($('out').textContent.replace(/[\[\]]/g,''));
+const baseNew=$('new').onclick;$('new').onclick=()=>{if(!$('nn').value.trim())$('nn').value=L(10)+' '+(DB.list.length+1);baseNew()};
+onhashchange=()=>{$('coins').replaceChildren();$('gm').textContent='';render();show()};
+// фон: буквы вашего алфавита медленно поднимаются вверх
+const cv=$('sky'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const dots=Array.from({length:28},(_,i)=>({x:Math.random(),y:Math.random(),s:16+Math.random()*44,v:.008+Math.random()*.018,i}));
+let abcNow=[],last=0,read=0,color='';
+function sky(t){const W=cv.clientWidth,H=cv.clientHeight,dt=Math.min(.05,(t-last)/1000);last=t;
+if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+if(!read||t-read>500){read=t;abcNow=letters();if(DB.theme==='my'&&DB.my.sym.trim())abcNow=[...DB.my.sym.replace(/\s/g,'')];if(!abcNow.length)abcNow=['✦','❦','¶','·'];color=getComputedStyle(document.documentElement).getPropertyValue('--acc')}
+g.clearRect(0,0,W,H);g.fillStyle=color;g.textAlign='center';
+for(const d of dots){if(!calm.matches)d.y-=d.v*dt;if(d.y<-.1){d.y=1.1;d.x=Math.random()}
+g.globalAlpha=.06+d.s/500;g.font='800 '+d.s+'px '+(DB.font?getComputedStyle(document.documentElement).getPropertyValue('--f')+',':'')+'Alegreya,serif';g.fillText(abcNow[d.i%abcNow.length],d.x*W+Math.sin(t/3000+d.i)*14,d.y*H)}
+requestAnimationFrame(sky)}
+render();show();requestAnimationFrame(sky);
+</script>
+<script>
+// своя тема
+const Y={ru:['Своя тема','Фон','Карточки','Текст','Акцент','Картинка на фон','Яркость картинки','Свои символы на фоне (пусто: буквы алфавита)','Убрать картинку'],
+uk:['Своя тема','Тло','Картки','Текст','Акцент','Картинка на тло','Яскравість картинки','Свої символи на тлі (порожньо: літери алфавіту)','Прибрати картинку'],
+en:['My theme','Background','Cards','Text','Accent','Background picture','Picture brightness','Your own background symbols (empty: alphabet letters)','Remove picture']};
+const M=i=>(Y[DB.ui||'ru']||Y.en)[i];
+DB.my=Object.assign({bg:'#141829',card:'#1e2439',ink:'#e8eaf6',acc:'#ff9e64',img:'',dim:45,sym:''},DB.my);
+$('theme').add(new Option('','my'));$('theme').value=DB.theme;
+const lum=c=>[1,3,5].reduce((s,i,n)=>s+parseInt(c.slice(i,i+2),16)*[.299,.587,.114][n],0);
+function paintTheme(){const on=DB.theme==='my',m=DB.my,st=document.documentElement.style;
+const vars={'--bg':m.bg,'--card':m.card,'--ink':m.ink,'--acc':m.acc,'--mute':`color-mix(in srgb,${m.ink} 70%,${m.bg})`,'--line':`color-mix(in srgb,${m.ink} 25%,${m.card})`,'--on':lum(m.acc)>140?'#111':'#fff','color-scheme':lum(m.bg)>140?'light':'dark'};
+for(const k in vars)on?st.setProperty(k,vars[k]):st.removeProperty(k);
+$('wall').style.backgroundImage=on&&m.img?`url("${m.img}")`:'';$('wall').style.opacity=m.dim/100;$('mine-theme').hidden=!on}
+const themeRender=render;
+render=function(){themeRender();$('theme').options[$('theme').options.length-1].text=M(0);
+document.querySelectorAll('#mine-theme span').forEach((s,i)=>s.textContent=M(i+1));$('nopic').textContent=M(8);
+document.querySelectorAll('[data-k]').forEach(c=>c.value=DB.my[c.dataset.k]);$('dim').value=DB.my.dim;$('sym').value=DB.my.sym;paintTheme()};
+document.querySelectorAll('[data-k]').forEach(c=>c.oninput=()=>{DB.my[c.dataset.k]=c.value;paintTheme();save()});
+$('dim').oninput=e=>{DB.my.dim=+e.target.value;paintTheme();save()};
+$('sym').oninput=e=>{DB.my.sym=e.target.value;save()};
+$('nopic').onclick=()=>{DB.my.img='';$('pic').value='';paintTheme();save()};
+$('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),url=URL.createObjectURL(f);
+im.onerror=()=>{$('om').textContent=T(44)};
+im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+const old=DB.my.img;DB.my.img=c.toDataURL('image/jpeg',.8);if(!save())DB.my.img=old;paintTheme()};im.src=url};
+const webSpeak=speak;speak=function(t){window.Droid?t&&Droid.speak(t,DB.ui||'ru'):webSpeak(t)};
+render();
+</script>
+<script>
+// шрифты и таблица Юникода
+const Z={ru:['Юникод','Шрифт','Свой шрифт (.ttf, .otf, .woff)','Обычный','Мой шрифт','Код (16A0) или символ','Скопировать','Скопировано','Не удалось'],
+uk:['Юнікод','Шрифт','Свій шрифт (.ttf, .otf, .woff)','Звичайний','Мій шрифт','Код (16A0) або символ','Скопіювати','Скопійовано','Не вдалося'],
+en:['Unicode','Font','Your own font (.ttf, .otf, .woff)','Default','My font','Code (16A0) or character','Copy','Copied','Failed']};
+const U=i=>(Z[DB.ui||'ru']||Z.en)[i];
+const FONTS=['','Georgia','monospace','cursive','Noto Sans','Noto Serif','Caveat','Ruslan One','UnifrakturMaguntia','MyFont'];
+const link=el('link');link.rel='stylesheet';link.href='https://fonts.googleapis.com/css2?family=Noto+Sans&family=Noto+Serif&family=Caveat&family=Ruslan+One&family=UnifrakturMaguntia&display=swap';document.head.append(link);
+FONTS.forEach(f=>$('font').add(new Option(f,f)));
+function useFont(){const f=DB.font||'',r=document.documentElement;
+if(f){r.dataset.f=1;r.style.setProperty('--f',['monospace','cursive'].includes(f)?f:'"'+f+'"')}else{delete r.dataset.f;r.style.removeProperty('--f')}$('font').value=f}
+async function loadFont(src){const face=new FontFace('MyFont','url('+src+')');await face.load();document.fonts.add(face)}
+if(DB.fontData)loadFont(DB.fontData).catch(()=>{});
+$('font').onchange=e=>{DB.font=e.target.value;useFont();save()};
+$('ff').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{await loadFont(r.result);
+const old=DB.fontData;DB.fontData=r.result;DB.font='MyFont';useFont();if(!save()){DB.fontData=old;save()}$('om').textContent='✓'}catch(x){$('om').textContent=U(8)}};r.readAsDataURL(f)};
+
+const BL=[['Latin','0020'],['Latin Extended','0100'],['IPA','0250'],['Greek','0370'],['Кириллица','0400'],['Armenian','0530'],['Hebrew','0590'],['Arabic','0600'],['Devanagari','0900'],['Thai','0E00'],['Georgian','10A0'],['Runic','16A0'],['Arrows','2190'],['Math','2200'],['Shapes','25A0'],['Symbols','2600'],['Glagolitic','2C00'],['Tifinagh','2D30'],['Hiragana','3040'],['CJK','4E00'],['Hangul','AC00'],['Private Use','E000'],['Linear B','10000'],['Gothic','10330'],['Deseret','10400'],['Phoenician','10900'],['Cuneiform','12000'],['Egyptian','13000'],['Emoji','1F300']];
+BL.forEach(([n,c])=>$('blk').add(new Option(n,c)));
+let page=0;const MAX=0x10FF;
+const list=n=>{const a=[];for(let i=n*256;i<n*256+256;i++){const c=String.fromCodePoint(i);if(!/[\p{Cn}\p{Cs}\p{Cc}]/u.test(c))a.push([i,c])}return a};
+const hex=i=>i.toString(16).toUpperCase().padStart(4,'0');
+function chars(n,dir=1){let a;for(let k=0;k<=MAX;k++){n=(n+MAX+1)%(MAX+1);a=list(n);if(a.length)break;n+=dir}page=n;
+$('chars').replaceChildren(...a.map(([i,c])=>{const b=el('button','',/\p{M}/u.test(c)?'◌'+c:c);b.title='U+'+hex(i);b.onclick=()=>{$('buf').value+=c;copy(c,'U+'+hex(i))};return b}));
+$('rng').textContent='U+'+hex(n*256)+'–'+hex(n*256+255)}
+async function copy(t,note){let ok=true;try{if(window.Droid)Droid.copy(t);else await navigator.clipboard.writeText(t)}catch(e){const a=el('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+$('um').textContent=ok?U(7)+': '+t+' '+(note||''):U(8)}
+$('blk').onchange=e=>chars(parseInt(e.target.value,16)>>8);
+$('go').onchange=e=>{const v=e.target.value.trim();if(!v)return;const m=v.match(/^(?:u\+)?([0-9a-f]{2,6})$/i),i=m?parseInt(m[1],16):v.codePointAt(0);if(i<=0x10FFFF)chars(i>>8)};
+$('prev').onclick=()=>chars(page-1,-1);$('next').onclick=()=>chars(page+1);
+$('cp').onclick=()=>copy($('buf').value);
+const fontRender=render;
+render=function(){fontRender();document.querySelector('nav [data-v=uni]').textContent=U(0);
+$('fl').textContent=U(1);$('ffl').textContent=U(2);$('font').options[0].text=U(3);$('font').options[FONTS.length-1].text=U(4);
+$('go').placeholder=U(5);$('cp').textContent=U(6);useFont()};
+chars(0);render();
+</script>
+</body>
+</html>
